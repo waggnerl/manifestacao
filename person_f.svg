@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 150" fill="none">
+  <defs>
+    <radialGradient id="gf" cx="50%" cy="34%" r="46%">
+      <stop offset="0" stop-color="#FFCD4C" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#FFCD4C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbeecb"/><stop offset="1" stop-color="#e3b866"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="50" r="52" fill="url(#gf)"/>
+  <g stroke="#FFCD4C" stroke-width="2" stroke-linecap="round" opacity=".5">
+    <line x1="60" y1="5" x2="60" y2="15"/>
+    <line x1="84" y1="9" x2="80" y2="18"/>
+    <line x1="36" y1="9" x2="40" y2="18"/>
+    <line x1="99" y1="20" x2="92" y2="27"/>
+    <line x1="21" y1="20" x2="28" y2="27"/>
+    <line x1="111" y1="50" x2="101" y2="50"/>
+    <line x1="9" y1="50" x2="19" y2="50"/>
+  </g>
+  <g fill="url(#bf)">
+    <circle cx="60" cy="28" r="6.5"/>
+    <circle cx="60" cy="45" r="13.5"/>
+    <path d="M60 57 C45 60 40 80 44 97 L76 97 C80 80 75 60 60 57 Z"/>
+    <path d="M26 97 Q60 85 94 97 Q96 114 60 116 Q24 114 26 97 Z"/>
+    <path d="M46 70 Q31 85 33 101 L45 101 Q43 82 54 76 Z"/>
+    <path d="M74 70 Q89 85 87 101 L75 101 Q77 82 66 76 Z"/>
+  </g>
+</svg>

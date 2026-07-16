@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Frecuencia Áurea — Test de Vibración</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#141319;
+    --grad:linear-gradient(199deg,#141319 7.23%,#141319 58%,#2A2133 73%,#44324F 82%,#6D4C74 92%,#986AA0 100%);
+    --gold:#FFCD4C;        /* destaque do título */
+    --teal:#227E64;        /* botão primário */
+    --teal-soft:rgba(34,126,100,.16);
+    --ink:#ffffff;
+    --muted:#C3B1C8;
+    --line:rgba(255,255,255,.12);
+    --line2:rgba(255,255,255,.20);
+    --brown:#59382A;
+    --red:#ff6b6b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%}
+  body{font-family:'Poppins',sans-serif;color:var(--ink);background:var(--bg);min-height:100dvh;display:flex;justify-content:center;align-items:flex-start}
+  .frame{width:100%;max-width:440px;min-height:100dvh;display:flex;flex-direction:column;position:relative;overflow-x:clip;background:var(--grad)}
+  /* header estilo Spirio */
+  .hdr{display:flex;align-items:center;gap:12px;padding:16px 18px 0}
+  .toasts{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);width:100%;max-width:440px;padding:0 14px;z-index:50;pointer-events:none;display:flex}
+  .toast{display:flex;align-items:center;gap:10px;background:rgba(28,17,64,.96);border:1px solid var(--line);border-radius:12px;padding:9px 13px;max-width:280px;box-shadow:0 10px 28px rgba(0,0,0,.45);animation:toastIn .4s ease}
+  .toast.out{animation:toastOut .4s ease forwards}
+  .toast-ic{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#b48ad6);color:#141319;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none}
+  .toast-tx b{font-size:12.5px;display:block;line-height:1.2}
+  .toast-tx span{font-size:11px;color:var(--muted)}
+  @keyframes toastIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes toastOut{to{opacity:0;transform:translateY(16px)}}
+  .modal-bg{position:fixed;inset:0;background:rgba(10,7,22,.78);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:24px;z-index:60;animation:toastIn .3s ease}
+  .modal{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 22px;max-width:340px;width:100%;text-align:center}
+  .modal-ic{color:var(--gold);width:34px;margin:0 auto 14px}
+  .modal-ic svg{width:100%;height:auto;display:block}
+  .modal-q{font-size:18px;font-weight:600;line-height:1.35;margin-bottom:6px}
+  .modal-btns{display:flex;gap:12px;margin-top:22px}
+  .mbtn{flex:1;padding:14px;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;border:1.5px solid var(--line);background:transparent;color:#fff}
+  .mbtn.yes{background:var(--teal);border-color:var(--teal)}
+  .back{background:none;border:none;color:#fff;font-size:20px;cursor:pointer;width:22px;opacity:.85;line-height:1}
+  .logo{font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;font-weight:600;letter-spacing:.5px;color:#fff}
+  .logo b{color:var(--gold);font-weight:600}
+  .count{margin-left:auto;font-size:13px;color:rgba(255,255,255,.55);font-weight:500}
+  .bar{height:3px;margin:12px 18px 0;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;border-radius:99px;background:#fff;opacity:.85;transition:width .45s ease}
+  /* screen */
+  .screen{flex:1;display:flex;flex-direction:column;padding:26px 20px 24px;animation:in .32s ease}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .eyebrow{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:12px;text-align:center}
+  h1{font-weight:500;font-size:24px;line-height:1.5;letter-spacing:-0.03em;text-align:center;margin-bottom:8px}
+  h1 .hl{color:var(--gold);font-weight:600}
+  p.sub{color:var(--muted);font-size:14.5px;line-height:1.5;text-align:center;margin-bottom:4px}
+  .spacer{flex:1;min-height:16px}
+  /* opções ghost */
+  .opts{display:flex;flex-direction:column;gap:12px;margin-top:24px}
+  .opt{display:flex;align-items:center;gap:13px;width:100%;text-align:center;justify-content:center;
+    background:transparent;border:1px solid var(--line);border-radius:16px;
+    padding:17px 16px;color:#fff;font-size:15px;font-weight:500;cursor:pointer;
+    transition:transform .12s,border-color .15s,background .15s}
+  .opt:active{transform:scale(.99)}
+  .opt:hover{border-color:var(--line2)}
+  .opt.sel{border-color:var(--teal);background:var(--teal-soft)}
+  .opt.left{justify-content:flex-start;text-align:left}
+  .opt .em{font-size:20px;width:24px;text-align:center;flex:none}
+  .opt small{display:block;color:var(--muted);font-size:12px;font-weight:400;margin-top:2px}
+  .opt .chk{margin-left:auto;width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:#141319}
+  .opt.sel .chk{background:var(--teal);border-color:var(--teal);color:#fff}
+  /* CTA teal */
+  .cta{width:100%;padding:16px;border:none;border-radius:16px;font-size:16px;font-weight:600;cursor:pointer;
+    background:var(--teal);color:#fff;transition:transform .12s,background .2s,opacity .2s;margin-top:20px}
+  .cta:active{transform:translateY(1px)}
+  .cta[disabled]{background:rgba(255,255,255,.08);color:rgba(255,255,255,.38);cursor:default}
+  .ghost{background:none;border:none;color:var(--muted);font-size:14px;margin-top:12px;cursor:pointer;align-self:center}
+  /* gênero — cards lado a lado (eco dos cards com foto do Spirio) */
+  .gender{display:flex;gap:12px;margin-top:24px}
+  .gcard{flex:1;border-radius:16px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;
+    aspect-ratio:3/4;position:relative;border:1px solid var(--line);transition:transform .12s}
+  .gcard:active{transform:scale(.98)}
+  .gcard .face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:54px;opacity:.9}
+  .gcard.m{background:linear-gradient(180deg,rgba(89,56,42,.35),rgba(89,56,42,.7))}
+  .gcard.f{background:linear-gradient(180deg,rgba(34,126,100,.35),rgba(34,126,100,.7))}
+  .glabel{position:relative;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;font-size:14px;font-weight:500}
+  .gcard.m .glabel{background:var(--brown)}
+  .gcard.f .glabel{background:var(--teal)}
+  /* input */
+  .field{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;
+    padding:15px;color:#fff;font-size:16px;margin-top:22px;outline:none;font-family:inherit}
+  .field:focus{border-color:var(--teal)}
+  .fine{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.45;display:flex;gap:7px;align-items:flex-start;justify-content:center;text-align:center}
+  .glyph{font-size:40px;text-align:center;margin:6px 0 16px}
+  .info-ic{color:var(--gold);width:42px;margin:8px auto 18px;opacity:.92}
+  .info-ic svg{width:100%;height:auto;display:block}
+  .goldline{color:var(--gold);font-weight:600;font-size:14.5px;text-align:center;line-height:1.5;margin-top:16px}
+  .info-bg{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);width:190px;opacity:.05;pointer-events:none;z-index:0}
+  /* consciousness */
+  .cscale{margin-top:20px;display:flex;flex-direction:column;gap:4px}
+  .cscale .row{display:flex;justify-content:space-between;align-items:center;padding:7px 13px;border-radius:9px;font-size:13px}
+  .cscale .row.hi{color:#fff}
+  .cscale .row.lo{color:var(--muted)}
+  .cscale .row.you{background:rgba(255,107,107,.15);border:1px solid rgba(255,107,107,.4);color:#ffb3b3;font-weight:600}
+  .cscale .row b{font-variant-numeric:tabular-nums;color:var(--gold)}
+  .cscale .row.lo b{color:var(--muted)}
+  /* carta de vibrações (Hawkins) */
+  .vibcard{margin-top:18px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:12px 14px 6px}
+  .vibtop,.vibbot{display:flex;justify-content:flex-end;font-size:10px;font-weight:700;letter-spacing:.05em;padding:2px 0}
+  .vibtop .exp{color:#7ddb9e}
+  .vibbot .des{color:#ff8a8a}
+  .crow{display:flex;align-items:center;gap:8px;height:15px}
+  .crow .cl{width:76px;font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .crow .cv{width:28px;font-size:9.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+  .crow .cwave{flex:1;min-width:0}
+  .vibtext{border-top:1px solid var(--line);margin-top:10px;padding:12px 2px 6px;font-size:13px;line-height:1.5;color:#fff}
+  .vibtext b{color:var(--gold);font-weight:600}
+  /* gauge */
+  .gauge{margin:22px 0 8px}
+  .gauge .track{height:14px;border-radius:99px;background:linear-gradient(90deg,#ff6b6b 0%,#FFCD4C 55%,#3ec99a 100%);position:relative}
+  .gauge .mk{position:absolute;top:-7px;width:4px;height:28px;background:#fff;border-radius:3px;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+  .gauge .lbls{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);margin-top:9px;text-transform:uppercase;letter-spacing:.05em}
+  .hz{text-align:center;font-size:14px;color:var(--muted);margin-top:14px}
+  .hz b{color:var(--gold);font-size:18px}
+  .escas{display:block;text-align:center;margin:12px auto 0;background:rgba(255,107,107,.14);color:#ffb3b3;border:1px solid rgba(255,107,107,.4);border-radius:99px;padding:6px 14px;font-size:12px;font-weight:700;width:fit-content}
+  .dgrid{margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .dg-row{display:flex;justify-content:space-between;gap:12px;padding:11px 13px;font-size:12.5px;border-top:1px solid var(--line)}
+  .dg-row:first-child{border-top:none}
+  .dg-row span{color:var(--muted);flex:none}
+  .dg-row b{text-align:right;font-weight:600}
+  .dg-row b.lo{color:#ff8a8a}
+  .dg-row b.g{color:#7ddb9e}
+  /* pillars */
+  .pill{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.05);border-radius:14px;padding:13px 15px;margin-top:10px;font-size:14.5px;font-weight:500}
+  .pill .n{width:26px;height:26px;border-radius:50%;background:var(--teal-soft);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;font-size:13px}
+  /* prediction / plan */
+  .datebox{background:var(--teal-soft);border:1px solid rgba(34,126,100,.4);border-radius:14px;padding:14px;text-align:center;margin-top:18px}
+  .datebox .d{color:var(--gold);font-size:22px;font-weight:700}
+  .predrow{display:flex;gap:11px;align-items:center;font-size:14.5px;margin-top:11px;color:#fff}
+  .predrow .d{width:8px;height:8px;border-radius:50%;background:var(--teal);flex:none}
+  .chart{display:flex;align-items:flex-end;gap:10px;height:140px;margin:24px 0 8px;padding:0 4px}
+  .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;justify-content:flex-end}
+  .chart .col .b{width:100%;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#3ec99a,var(--teal))}
+  .chart .col:nth-child(1) .b{height:26%;opacity:.5}
+  .chart .col:nth-child(2) .b{height:48%;opacity:.66}
+  .chart .col:nth-child(3) .b{height:72%;opacity:.83}
+  .chart .col:nth-child(4) .b{height:100%}
+  .chart .col span{font-size:11px;color:var(--muted)}
+  /* loading */
+  .load-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:20px}
+  .ring{width:120px;height:120px;position:relative}
+  .ring .pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:29px;font-weight:600;color:#fff}
+  .testi{background:rgba(255,255,255,.05);border-radius:14px;padding:15px 16px;font-size:13.5px;color:var(--muted);line-height:1.5;max-width:350px;min-height:88px}
+  .ltabs{display:flex;gap:7px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+  .ltab{font-size:10.5px;color:var(--muted);padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.05);transition:.3s}
+  .ltab.on{color:#141319;background:var(--gold);font-weight:600}
+  .lbar{height:8px;border-radius:99px;background:rgba(255,255,255,.1);margin-top:18px;overflow:hidden}
+  .lbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#b9975a,var(--gold));transition:width .2s}
+  .lpct{text-align:center;font-size:30px;font-weight:700;color:var(--gold);margin-top:14px}
+  .tpcard{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:15px;margin-top:22px;min-height:118px}
+  .tp-stars{display:flex;align-items:center;gap:3px;margin-bottom:9px}
+  .tp-s{background:#00b67a;color:#fff;width:19px;height:19px;display:inline-flex;align-items:center;justify-content:center;border-radius:3px;font-size:12px}
+  .tp-lb{color:var(--muted);font-size:11px;margin-left:7px;font-weight:600}
+  .tp-h{display:flex;justify-content:space-between;align-items:center;font-size:13.5px}
+  .tp-h b{font-weight:600}
+  .tp-h span{color:var(--muted);font-size:12px}
+  .tpcard p{font-size:13px;color:var(--muted);line-height:1.5;margin-top:8px}
+  .testi b{color:#fff}
+  .stars{color:var(--gold);letter-spacing:2px}
+  /* offer */
+  .gift{font-size:52px;text-align:center;margin:6px 0 14px;animation:pulse 1.4s ease-in-out infinite}
+  .scratch-wrap{position:relative;width:100%;max-width:300px;height:170px;margin:22px auto 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .scratch-prize{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--card2)}
+  .sp-gift{font-size:30px}
+  .scratch-prize b{color:var(--gold);font-size:38px;font-weight:800;line-height:1}
+  .scratch-prize span{font-size:12.5px;color:var(--muted)}
+  .scratch-cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  .price{display:flex;align-items:baseline;justify-content:center;gap:12px;margin:14px 0}
+  .price .old{color:var(--muted);text-decoration:line-through;font-size:20px}
+  .price .new{color:var(--gold);font-size:40px;font-weight:700}
+  .price .per{color:var(--muted);font-size:13px}
+  .badge{display:block;background:var(--teal-soft);color:var(--gold);border:1px solid rgba(34,126,100,.4);border-radius:99px;padding:6px 13px;font-size:12px;font-weight:600;margin:0 auto 8px;width:fit-content}
+  .feat{display:flex;gap:11px;align-items:flex-start;font-size:14.5px;color:#fff;margin-top:11px;line-height:1.4}
+  .feat .t{color:var(--teal);font-weight:800;flex:none}
+  /* oferta (visual Spirio + vitalício) */
+  .ochips{display:flex;gap:10px;margin-top:16px}
+  .ochip{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+  .ochip span{display:block;font-size:10.5px;color:var(--muted);margin-bottom:3px}
+  .ochip b{font-size:13px;font-weight:600;line-height:1.3;display:block}
+  .ochip.bad b{color:#ff8a8a}
+  .ochip.good b{color:#7ddb9e}
+  .opromo{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--teal-soft);border:1px dashed rgba(34,126,100,.55);border-radius:12px;padding:11px 14px;margin-top:12px;font-size:12.5px}
+  .opromo b{color:var(--gold)}
+  .opromo-t{font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;flex:none}
+  .ocard{border:1.5px solid var(--gold);border-radius:18px;padding:22px 16px 16px;margin-top:22px;background:rgba(255,205,76,.05);position:relative}
+  .obadge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--gold);color:#1a1030;font-size:10px;font-weight:800;letter-spacing:.03em;border-radius:99px;padding:5px 12px}
+  .oprice{display:flex;align-items:baseline;justify-content:center;gap:12px}
+  .oprice .ood{color:var(--muted);text-decoration:line-through;font-size:22px}
+  .oprice .onew{color:var(--gold);font-size:42px;font-weight:800}
+  .oper{text-align:center;color:var(--muted);font-size:12px;margin:4px 0 6px}
+  .oguar{text-align:center;color:var(--muted);font-size:13px;margin-top:14px}
+  .opay{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:12px}
+  .opay span{background:rgba(255,255,255,.09);border-radius:4px;padding:2px 7px;font-weight:700;font-size:9.5px;letter-spacing:.03em}
+  /* checkout completo */
+  .cobar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(20,19,25,.96);backdrop-filter:blur(6px);margin:-26px -20px 0;padding:11px 16px;border-bottom:1px solid var(--line)}
+  .cotimer{color:var(--gold);font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+  .cobar-btn{background:var(--teal);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;font-size:12.5px;cursor:pointer;font-family:inherit}
+  .codisc{background:linear-gradient(90deg,#ff6b6b,#e8a44c);color:#1a1030;font-weight:800;text-align:center;border-radius:10px;padding:8px;margin-top:14px;font-size:13px}
+  .oba{display:flex;gap:10px;margin-top:16px}
+  .oba-col{flex:1;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .oba-h{text-align:center;font-weight:700;font-size:12px;padding:8px}
+  .oba-h.now{background:rgba(255,107,107,.16);color:#ff8a8a}
+  .oba-h.goal{background:var(--teal-soft);color:#7ddb9e}
+  .oba-row{display:flex;justify-content:space-between;padding:8px 11px;font-size:11px;border-top:1px solid var(--line)}
+  .oba-row span{color:var(--muted)}
+  .oba-row b.lo{color:#ff8a8a}
+  .oba-row b.hi{color:#7ddb9e}
+  .oba-col{padding-bottom:10px}
+  .oba-fig{display:flex;justify-content:center;padding:12px 0 6px}
+  .oba-fig img{width:62px;height:62px;object-fit:contain}
+  .oba-fig.dim img{filter:grayscale(1) brightness(.55)}
+  .oba-m{padding:7px 11px 0}
+  .oba-lb{display:flex;justify-content:space-between;gap:6px;font-size:11px;margin-bottom:6px}
+  .oba-lb span{color:var(--muted)}
+  .oba-lb b.lo{color:#ff8a8a}
+  .oba-lb b.hi{color:#7ddb9e}
+  .obar{height:5px;border-radius:99px;background:rgba(255,255,255,.12);position:relative}
+  .obar i{display:block;height:100%;border-radius:99px}
+  .obar.lo i{background:#ff6b6b}
+  .obar.hi i{background:#3ec99a}
+  .obar .knob{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:#fff;transform:translate(-50%,-50%);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+  /* ícones SVG */
+  .ic{width:1em;height:1em;display:inline-block;vertical-align:-.14em}
+  .oli .ok{color:var(--teal);flex:none;font-size:18px;line-height:1;display:inline-flex}
+  .ocmp-r{display:flex;gap:6px;align-items:flex-start}
+  .ocmp-r .ci{color:#7ddb9e;font-size:15px;flex:none;line-height:1.2}
+  .ocmp-r .xi{color:#ff8a8a;font-size:15px;flex:none;line-height:1.2}
+  .oaward .mi{color:var(--gold);font-size:19px}
+  .otrust-i .ti{color:var(--teal);font-size:15px}
+  .opay .ti{color:var(--teal);font-size:14px}
+  .codisc .ic{vertical-align:-.16em}
+  .osec{margin-top:24px}
+  .osec.center{text-align:center}
+  .oh3{font-size:16px;font-weight:600;margin-bottom:12px}
+  .olist{display:flex;flex-direction:column;gap:9px}
+  .oli{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35}
+  .oli span{color:var(--teal);font-weight:800;flex:none}
+  .ocmp{display:flex;gap:10px}
+  .ocmp-c{flex:1;border-radius:12px;padding:12px;border:1px solid var(--line)}
+  .ocmp-c.sin{background:rgba(255,107,107,.06)}
+  .ocmp-c.con{background:var(--teal-soft)}
+  .ocmp-h{font-weight:700;font-size:12px;margin-bottom:8px}
+  .ocmp-c.sin .ocmp-h{color:#ff8a8a}
+  .ocmp-c.con .ocmp-h{color:#7ddb9e}
+  .ocmp-r{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.35}
+  .oquote{background:rgba(255,205,76,.08);border-left:3px solid var(--gold);border-radius:0 12px 12px 0;padding:14px;margin-top:24px;font-size:14px;line-height:1.5}
+  .oquote b{color:var(--gold)}
+  .obig{font-size:26px;font-weight:800;color:var(--gold)}
+  .ostats{display:flex;gap:8px;margin-top:16px}
+  .ostats>div{flex:1;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:12px 8px}
+  .ostats b{display:block;color:var(--gold);font-size:22px;font-weight:800}
+  .ostats span{font-size:10px;color:var(--muted);line-height:1.3;display:block;margin-top:4px}
+  .oeye{text-transform:uppercase;font-size:11px;letter-spacing:.12em;color:var(--muted);margin-bottom:8px}
+  .oaward{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;font-weight:600}
+  .otesti{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:11px}
+  .otesti-top{display:flex;align-items:center;gap:10px}
+  .ava{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12.5px;color:#fff;flex:none;letter-spacing:.02em}
+  .otesti-id{flex:1;min-width:0}
+  .otesti-top b{font-size:14px}
+  .otesti-top .stars{color:var(--gold);font-size:11px;flex:none}
+  .otesti-meta{font-size:11px;color:var(--muted);margin:2px 0 8px}
+  .otesti-id .otesti-meta{margin:1px 0 0}
+  .otesti p{font-size:13px;color:#e8dff0;line-height:1.5}
+  .ofaq{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:9px}
+  .ofaq summary{font-size:13.5px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .ofaq summary::-webkit-details-marker{display:none}
+  .ofaq summary::after{content:'+';color:var(--gold);font-weight:700;font-size:18px}
+  .ofaq[open] summary::after{content:'−'}
+  .ofaq p{font-size:12.5px;color:var(--muted);line-height:1.5;margin-top:10px}
+  .oguar2{display:flex;gap:12px;align-items:center;background:var(--teal-soft);border:1px solid rgba(34,126,100,.4);border-radius:14px;padding:14px;margin-top:24px}
+  .oguar-badge{width:44px;height:44px;border-radius:50%;background:var(--teal);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:16px;flex:none;line-height:1}
+  .oguar-badge small{font-size:8px;font-weight:600}
+  .oguar2 b{font-size:13.5px}
+  .oguar2 p{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
+  .otrust{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .otrust-i b{font-size:13px;display:block}
+  .otrust-i span{font-size:11.5px;color:var(--muted);line-height:1.4;display:block;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="hdr">
+    <button class="back" id="back" style="visibility:hidden">←</button>
+    <div class="logo">Frecuencia <b>Áurea</b></div>
+    <div class="count" id="count"></div>
+  </div>
+  <div class="bar"><i id="prog"></i></div>
+  <div id="root"></div>
+  <div class="toasts" id="toasts"></div>
+</div>
+
+<script>
+/* ===== MODELO FIEL DEL FLUJO SPIRIO (manifestación) — ES / Frecuencia Áurea ===== */
+const GOALS={amor:{label:"Amor",em:"❤️",word:"amor"},abundancia:{label:"Abundancia",em:"💸",word:"abundancia"},
+  exito:{label:"Éxito",em:"🌟",word:"éxito"},alegria:{label:"Alegría",em:"😊",word:"alegría"},
+  confianza:{label:"Confianza",em:"💪",word:"confianza"},suenos:{label:"La vida de mis sueños",em:"🤔",word:"la vida de tus sueños"}};
+const SCALE=["Siempre","A menudo","Rara vez","Nunca"];
+const S="Elige la palabra que mejor te describe";
+const FREQ='<svg viewBox="0 0 44 24" fill="currentColor"><rect x="0" y="9" width="3.2" height="6" rx="1.6"/><rect x="5.8" y="5" width="3.2" height="14" rx="1.6"/><rect x="11.6" y="1" width="3.2" height="22" rx="1.6"/><rect x="17.4" y="7" width="3.2" height="10" rx="1.6"/><rect x="23.2" y="3" width="3.2" height="18" rx="1.6"/><rect x="29" y="8" width="3.2" height="8" rx="1.6"/><rect x="34.8" y="4.5" width="3.2" height="15" rx="1.6"/><rect x="40.6" y="10" width="3.2" height="4" rx="1.6"/></svg>';
+
+const SCREENS=[
+  {type:"hero",eyebrow:"Test de 1 minuto",title:'Descubre por qué tu <span class="hl">Frecuencia Áurea</span> está bloqueada — y el ritual de 10 min que la reactiva',sub:"Elige una opción para empezar tu diagnóstico"},
+  {type:"single",n:"1/21",q:"¿Cuál es tu edad?",sub:"Solo la usamos para personalizar tu plan",opts:[{t:"18–34"},{t:"35–49"},{t:"50–64"},{t:"65+"}]},
+  {type:"info",title:"Lo que atraes es el reflejo de las señales que emites con tu mente y tu espíritu",sub:"Vas a completar unas frases para que entendamos la vibración de tu señal. Después te ayudamos a sintonizarla.",gold:"Sé honesto para obtener el resultado más preciso",cta:"Continuar"},
+  {type:"scale",n:"2/21",q:"Yo _ tengo suficiente energía para hacer todo lo que quiero"},
+  {type:"scale",n:"3/21",q:"Yo _ espero tener éxito cuando empiezo algo nuevo"},
+  {type:"scale",n:"4/21",q:"Yo _ cargo culpa o preocupación por cosas del pasado"},
+  {type:"scale",n:"5/21",q:"Yo _ me irrito o me enojo por cosas pequeñas"},
+  {type:"scale",n:"6/21",q:"Yo _ repaso una y otra vez situaciones negativas en mi mente"},
+  {type:"scale",n:"7/21",q:"Yo _ doy por hecho que los demás tienen malas intenciones conmigo"},
+  {type:"scale",n:"8/21",q:"Yo _ espero el peor resultado antes de darle una oportunidad a las cosas"},
+  {type:"info",title:"Esperar lo peor es un mecanismo de defensa",sub:"Tu mente imagina el fracaso para protegerte del golpe. El problema es que, cuanto más te enfocas en lo que temes, más probable es que lo atraigas ⚡",cta:"Continuar"},
+  {type:"scale",n:"9/21",q:"Yo _ me critico más de lo que me animo"},
+  {type:"scale",n:"10/21",q:"Yo _ me siento abrumado por emociones que no logro explicar"},
+  {type:"scale",n:"11/21",q:"Yo _ dudo de mis capacidades aun cuando soy bueno en algo"},
+  {type:"scale",n:"12/21",q:"Yo _ me siento incómodo siendo el centro de atención"},
+  {type:"scale",n:"13/21",q:"Yo _ evito cosas nuevas por miedo al fracaso o al juicio de los demás"},
+  {type:"info",title:"Las personas más conscientes tienden a pensar de más",sub:"Cuanto más te analizas, más dudas aparecen y más te frenas. Vamos a ayudarte a soltar esas dudas y avanzar hacia la vida que deseas.",cta:"Continuar"},
+  {type:"input",key:"name",q:"¿Cuál es tu nombre?",placeholder:"Tu nombre",input:"text",sub:"Para personalizar tu plan",skip:true},
+  {type:"info",title:"{name}, ¿qué es lo que más deseas en este momento?",sub:"",cta:"Continuar"},
+  {type:"goal"},
+  {type:"consciousness"},
+  {type:"diagnosis"},
+  {type:"single",q:"¿Ya habías oído hablar de la Frecuencia Áurea?",sub:"Sé honesto, no hay respuesta incorrecta",opts:[{t:"No, es la primera vez",em:"❌"},{t:"Sí, ya la conocía",em:"✅"}]},
+  {type:"info",title:"La Frecuencia Áurea une la sabiduría ancestral de Oriente con la neurociencia moderna",sub:"No es pensamiento positivo forzado. Es un método para reajustar la señal de tu mente — la que decide qué entra y qué se bloquea en tu vida.",cta:"Continuar"},
+  {type:"multi",n:"15/21",q:"¿Qué te gustaría dejar atrás?",sub:"Elige hasta 2",max:2,opts:[{t:"La escasez y las deudas",em:"💳"},{t:"El exceso de pensamiento",em:"🤯"},{t:"La tristeza y el desánimo",em:"😢"},{t:"La confusión y la falta de rumbo",em:"😵‍💫"},{t:"Otro",em:"✍️"}]},
+  {type:"multi",q:"¿Qué has probado antes para lograrlo?",sub:"Elige todos los que apliquen",max:9,opts:[{t:"Audios y frecuencias",em:"🎧",d:"binaurales, 432 Hz…"},{t:"Meditación",em:"🕊️",d:"guiada o en silencio"},{t:"Yoga o respiración",em:"🧘",d:"para calmar la mente"},{t:"Afirmaciones",em:"💬",d:"repetir frases positivas"},{t:"Ley de atracción",em:"🌀",d:"visualizar lo que deseas"},{t:"Mantras",em:"🔊",d:"cantos o sonidos"}]},
+  {type:"pillars"},
+  {type:"single",n:"17/21",q:"¿Cuánto tiempo puedes dedicarle al día?",sub:"Tu plan se ajusta a tu ritmo",opts:[{t:"5–10 min"},{t:"10–15 min"},{t:"15–20 min"},{t:"20+ min"}]},
+  {type:"info",title:"No estás solo en este camino",sub:"Más de 284.000 personas ya están reprogramando su frecuencia con este método. Hoy te unes a ellas.",cta:"Continuar"},
+  {type:"multi",n:"18/21",q:"¿Cómo te gustaría sentirte?",sub:"Elige hasta 2",max:2,opts:[{t:"Imparable y con energía",em:"🤩"},{t:"En paz conmigo mismo",em:"🥹"},{t:"Seguro y con claridad",em:"😌"},{t:"Otro",em:"✍️"}]},
+  {type:"prediction"},
+  {type:"loading",title:"Creando tu plan para atraer {goal}…"},
+  {type:"single",key:"optin",q:"¿Quieres recibir tu plan personalizado de Frecuencia Áurea?",opts:[{t:"¡Sí, lo quiero!",em:"🙌"},{t:"No, ahora no",em:"🙅"}]},
+  {type:"plan"},
+  {type:"discount"},
+  {type:"offer"},
+];
+
+const state={i:0,answers:{},name:"",email:"",goals:[],goal:null};
+const root=document.getElementById("root"),prog=document.getElementById("prog"),backBtn=document.getElementById("back"),countEl=document.getElementById("count");
+backBtn.onclick=()=>{if(state.i>0){state.i--;render();}};
+function fill(s){const g=state.goal?GOALS[state.goal].word:"lo que deseas";return (s||"").replaceAll("{goal}",g).replaceAll("{name}",state.name||"tú");}
+function setProg(){prog.style.width=Math.round((state.i/(SCREENS.length-1))*100)+"%";backBtn.style.visibility=state.i>0?"visible":"hidden";countEl.textContent=SCREENS[state.i].n||"";}
+function next(){if(state.i<SCREENS.length-1){state.i++;render();}}
+function el(h){const d=document.createElement("div");d.innerHTML=h.trim();return d.firstElementChild;}
+function eyebrow(s){return s.n?`<div class="eyebrow">Pregunta ${s.n}</div>`:"";}
+function render(){setProg();const s=SCREENS[state.i];root.innerHTML="";const r=document.createElement("div");r.className="screen";root.appendChild(r);renderers[s.type](s,r);}
+
+const renderers={
+  hero(s,r){
+    r.innerHTML=`<div class="eyebrow">${s.eyebrow}</div><h1>${s.title}</h1><p class="sub">${s.sub}</p>`;
+    const g=el(`<div class="gender"></div>`);
+    [["masculino","m","person_m.svg"],["femenino","f","person_f.svg"]].forEach(([t,c,img])=>{
+      const card=el(`<div class="gcard ${c}"><div class="face"><img src="${img}" alt="" style="width:80%;height:80%;object-fit:contain"></div><div class="glabel"><span>${t}</span><span>›</span></div></div>`);
+      card.onclick=()=>{state.answers.gender=t;next();};
+      g.appendChild(card);
+    });
+    r.appendChild(g);
+    r.appendChild(el(`<div class="spacer"></div>`));
+    r.appendChild(el(`<div class="fine">🔒 <span>Test de 1 minuto · al continuar aceptas los Términos y la Política de Privacidad.</span></div>`));
+  },
+  info(s,r){
+    r.innerHTML=`<img class="info-bg" src="person_m.svg" alt=""><div class="info-ic">${FREQ}</div><h1>${fill(s.title)}</h1>${s.sub?`<p class="sub">${fill(s.sub)}</p>`:""}${s.gold?`<p class="goldline">${fill(s.gold)}</p>`:""}<div class="spacer"></div>`;
+    const b=el(`<button class="cta">${s.cta}</button>`);b.onclick=next;r.appendChild(b);
+  },
+  single(s,r){
+    r.innerHTML=`${eyebrow(s)}<h1>${fill(s.q)}</h1>${s.sub?`<p class="sub">${s.sub}</p>`:""}`;
+    const box=el(`<div class="opts"></div>`);
+    s.opts.forEach(o=>{
+      const b=el(`<button class="opt ${o.em?'left':''}">${o.em?`<span class="em">${o.em}</span>`:""}<span>${o.t}</span></button>`);
+      b.onclick=()=>{state.answers[s.key||s.q]=o.t;b.classList.add("sel");setTimeout(next,150);};
+      box.appendChild(b);
+    });
+    r.appendChild(box);
+  },
+  scale(s,r){
+    r.innerHTML=`${eyebrow(s)}<h1>${s.q}</h1><p class="sub">${S}</p>`;
+    const box=el(`<div class="opts"></div>`);
+    SCALE.forEach(t=>{const b=el(`<button class="opt"><span>${t}</span></button>`);
+      b.onclick=()=>{state.answers[s.q]=t;b.classList.add("sel");setTimeout(next,140);};box.appendChild(b);});
+    r.appendChild(box);
+  },
+  multi(s,r){
+    r.innerHTML=`${eyebrow(s)}<h1>${fill(s.q)}</h1>${s.sub?`<p class="sub">${s.sub}</p>`:""}`;
+    const box=el(`<div class="opts"></div>`);const chosen=new Set();
+    const cta=el(`<button class="cta" disabled>Continuar</button>`);
+    s.opts.forEach(o=>{
+      const b=el(`<button class="opt left">${o.em?`<span class="em">${o.em}</span>`:""}<span>${o.t}${o.d?`<small>${o.d}</small>`:""}</span><span class="chk">✓</span></button>`);
+      b.onclick=()=>{if(chosen.has(o.t)){chosen.delete(o.t);b.classList.remove("sel");}else{if(chosen.size>=(s.max||9))return;chosen.add(o.t);b.classList.add("sel");}cta.disabled=chosen.size<1;};
+      box.appendChild(b);
+    });
+    cta.onclick=()=>{state.answers[s.q]=[...chosen];next();};
+    r.appendChild(box);r.appendChild(cta);
+  },
+  input(s,r){
+    r.innerHTML=`<h1>${fill(s.q)}</h1>${s.sub?`<p class="sub">${s.sub}</p>`:""}`;
+    const f=el(`<input class="field" type="${s.input}" placeholder="${s.placeholder}" inputmode="${s.input==='email'?'email':'text'}">`);
+    const cta=el(`<button class="cta" disabled>Continuar</button>`);
+    f.oninput=()=>{const v=f.value.trim();cta.disabled=!(s.input==='email'?/.+@.+\..+/.test(v):v.length>0);};
+    cta.onclick=()=>{const v=f.value.trim();if(s.key==='name')state.name=v;if(s.key==='email')state.email=v;state.answers[s.key]=v;next();};
+    r.appendChild(f);
+    if(s.input==='email')r.appendChild(el(`<div class="fine">🔒 <span>Tu correo está seguro. Lo usamos solo para enviarte tu plan.</span></div>`));
+    r.appendChild(cta);
+    if(s.skip){const g=el(`<button class="ghost">Saltar</button>`);g.onclick=next;r.appendChild(g);}
+    setTimeout(()=>f.focus(),120);
+  },
+  goal(s,r){
+    r.innerHTML=`<div class="eyebrow">Pregunta 14/21</div><h1>En 2026, quiero manifestar…</h1><p class="sub">Puedes elegir varios objetivos.</p>`;
+    const box=el(`<div class="opts"></div>`);const chosen=[];
+    const cta=el(`<button class="cta" disabled>Continuar</button>`);
+    Object.entries(GOALS).forEach(([k,g])=>{
+      const b=el(`<button class="opt left"><span class="em">${g.em}</span><span>${g.label}</span><span class="chk">✓</span></button>`);
+      b.onclick=()=>{const idx=chosen.indexOf(k);if(idx>=0){chosen.splice(idx,1);b.classList.remove("sel");}else{chosen.push(k);b.classList.add("sel");}cta.disabled=chosen.length<1;};
+      box.appendChild(b);
+    });
+    cta.onclick=()=>{state.goals=chosen;state.goal=chosen[0];state.answers.goals=chosen;next();};
+    r.appendChild(box);r.appendChild(cta);
+  },
+  consciousness(s,r){
+    const L=[["Iluminación","700+"],["Paz","600"],["Alegría","540"],["Amor","500"],["Razón","400"],["Aceptación","350"],["Voluntad","310"],["Neutralidad","250"],["Coraje","200"],["Orgullo","175"],["Ira","150"],["Deseo","125"],["Miedo","100"],["Pena","75"],["Apatía","50"],["Culpa","30"],["Vergüenza","20"]];
+    const N=L.length,W=150,H=16;
+    const wave=(i)=>{const cycles=Math.max(1.5,17-i*1.05),amp=Math.min(6.5,0.6+i*0.42),hue=Math.round(145*(1-i/(N-1)));
+      let d="M0 "+(H/2);for(let x=2;x<=W;x+=2){const y=H/2+amp*Math.sin(x/W*cycles*2*Math.PI);d+=` L${x} ${y.toFixed(1)}`;}
+      return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:13px;display:block"><path d="${d}" fill="none" stroke="hsl(${hue} 78% 62%)" stroke-width="1.3"/></svg>`;};
+    const rows=L.map((x,i)=>`<div class="crow"><span class="cl">${x[0]}</span><span class="cv">${x[1]}</span><span class="cwave">${wave(i)}</span></div>`).join("");
+    r.innerHTML=`<h1>La mente crea vibraciones</h1><p class="sub">La diferencia entre ellas moldea lo que atraemos a nuestra vida.</p>
+      <div class="vibcard"><div class="vibtop"><span class="exp">▲ Expansiva</span></div>${rows}<div class="vibbot"><span class="des">▼ Destructiva</span></div>
+      <div class="vibtext">Las <b>vibraciones altas</b> traen energía, armonía y alegría, mientras que las <b>vibraciones bajas</b> pueden llevar a fatiga, tristeza o estrés.</div></div><div class="spacer"></div>`;
+    const b=el(`<button class="cta">Continuar</button>`);b.onclick=next;r.appendChild(b);
+  },
+  diagnosis(s,r){
+    const gw=fill("{goal}");
+    r.innerHTML=`<h1>Tu vibración está <span class="hl">baja</span></h1>
+      <div class="gauge"><div class="track"><div class="mk" style="left:16%"></div></div><div class="lbls"><span>Bajo</span><span>Normal</span><span>Medio</span><span>Alto</span></div></div>
+      <div class="hz">Vibración normal: <b>325 Hz</b> · Tú: <b style="color:var(--red)">−20</b></div>
+      <span class="escas">⚠️ MODO DE ESCASEZ</span>
+      <p class="sub" style="margin-top:16px">En este momento tu energía está atrapada en el miedo, el estrés y el exceso de pensamiento — bloqueando el amor, el dinero y el flujo que intentas atraer.</p>
+      <div class="dgrid">
+        <div class="dg-row"><span>Patrón actual</span><b class="lo">Miedo, ciclos negativos</b></div>
+        <div class="dg-row"><span>Cómo se manifiesta</span><b>Los mismos ciclos en dinero, trabajo y relaciones</b></div>
+        <div class="dg-row"><span>Lo que quieres</span><b class="g" style="text-transform:capitalize">${gw}</b></div>
+        <div class="dg-row"><span>Tu camino de salida</span><b class="g">Elevar tu vibración</b></div>
+      </div><div class="spacer"></div>`;
+    const b=el(`<button class="cta">Quiero elevar mi vibración</button>`);b.onclick=next;r.appendChild(b);
+  },
+  pillars(s,r){
+    const p=[["1","Calma tu mente"],["2","Encarna tu deseo"],["3","Libera los bloqueos"],["4","Activa tu poder"]];
+    r.innerHTML=`<h1>Tu plan personal está tomando forma</h1><p class="sub">Todo lo que elegiste ya es parte de tu camino de manifestación.</p>
+      ${p.map(([n,t])=>`<div class="pill"><span class="n">${n}</span><span>${t}</span></div>`).join("")}<div class="spacer"></div>`;
+    const b=el(`<button class="cta">Continuar</button>`);b.onclick=next;r.appendChild(b);
+  },
+  prediction(s,r){
+    const d=new Date(Date.now()+28*864e5);
+    const fecha=d.getDate()+" de "+["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][d.getMonth()];
+    const gw=state.goal?GOALS[state.goal].word:"lo que deseas";
+    r.innerHTML=`<h1>El último plan que necesitarás para atraer <span class="hl">${gw}</span> a tu vida</h1>
+      <p class="sub">Prevemos que atraerás ${gw} para el <b style="color:var(--gold)">${fecha}</b></p>
+      <div id="chart" style="width:100%;max-width:320px;margin:20px auto 6px"></div><div class="spacer"></div>`;
+    fetch('/chart_plan.svg').then(x=>x.text()).then(svg=>{const c=r.querySelector('#chart');if(!c)return;c.innerHTML=svg.split('__GOAL__').join(gw);const sv=c.querySelector('svg');if(sv){sv.setAttribute('preserveAspectRatio','xMidYMid meet');sv.style.width='100%';sv.style.height='auto';sv.style.display='block';}}).catch(()=>{});
+    const b=el(`<button class="cta">Crear mi plan</button>`);b.onclick=next;r.appendChild(b);
+  },
+  loading(s,r){
+    r.innerHTML=`<h1 style="font-size:20px;margin-top:14px">${fill(s.title)}</h1>
+      <div class="ltabs"><span class="ltab">Metas</span><span class="ltab">Perfil</span><span class="ltab">Calidad de vibración</span></div>
+      <div class="lbar"><i id="lbf"></i></div>
+      <div class="lpct" id="lp">0%</div>
+      <div class="tpcard" id="lt"></div><div class="spacer"></div>`;
+    const T=[['Transformador','Jennifer A.','"En pocas semanas noté un cambio real en mi energía."'],['Claridad','Marco R.','"Diez minutos al día hicieron toda la diferencia."'],['Enfoque','Lucía M.','"Por fin siento que atraigo en lugar de perseguir."']];
+    const tabs=[...r.querySelectorAll('.ltab')];
+    let p=0,ti=0;const lbf=r.querySelector('#lbf'),lp=r.querySelector('#lp'),lt=r.querySelector('#lt');
+    const stars='<div class="tp-stars">'+Array(5).fill('<span class="tp-s">★</span>').join('')+'<b class="tp-lb">Trustpilot</b></div>';
+    const show=()=>{const t=T[ti%T.length];lt.innerHTML=stars+'<div class="tp-h"><b>'+t[0]+'</b><span>'+t[1]+'</span></div><p>'+t[2]+'</p>';ti++;};
+    show();const tint=setInterval(show,1900);
+    const POP=[['¿Estás listo/a para dejar atrás la escasez?','Ajustamos tu plan según tu respuesta'],['¿Puedes dedicarle 10 minutos al día?','La constancia es lo que reajusta tu frecuencia'],['¿Quieres un plan 100% personalizado?','Lo creamos a partir de tus respuestas']];
+    let paused=false;const shownP={};
+    const iv=setInterval(async()=>{if(paused)return;p+=1.6+Math.random()*2.4;if(p>=100)p=100;lbf.style.width=p+'%';lp.textContent=Math.round(p)+'%';
+      const ai=p<40?0:p<75?1:2;tabs.forEach((el,i)=>el.classList.toggle('on',i<=ai));
+      for(const [thr,ix] of [[30,0],[62,1],[88,2]]){if(p>=thr&&!shownP[ix]){shownP[ix]=true;paused=true;await showPopup(POP[ix][0],POP[ix][1]);paused=false;return;}}
+      if(p>=100){clearInterval(iv);clearInterval(tint);setTimeout(next,600);}},90);
+  },
+  plan(s,r){
+    const gw=fill("{goal}");
+    r.innerHTML=`<div class="eyebrow">✨ Plan listo</div><h1>${state.name||'Tú'}, tu <span class="hl">Plan de Alta Vibración</span> para atraer ${gw} está listo</h1>
+      <div id="chart2" style="width:100%;max-width:320px;margin:20px auto 6px"></div>
+      <p class="sub">Proyección de tu nivel de vibración con el ritual diario.</p><div class="spacer"></div>`;
+    fetch('/chart_plan.svg').then(x=>x.text()).then(svg=>{const c=r.querySelector('#chart2');if(!c)return;c.innerHTML=svg.split('__GOAL__').join(gw);const sv=c.querySelector('svg');if(sv){sv.setAttribute('preserveAspectRatio','xMidYMid meet');sv.style.width='100%';sv.style.height='auto';sv.style.display='block';}}).catch(()=>{});
+    const b=el(`<button class="cta">Ver mi plan</button>`);b.onclick=next;r.appendChild(b);
+  },
+  popup(s,r){
+    r.innerHTML=`<div class="modal-bg"><div class="modal"><div class="modal-ic">${FREQ}</div><h2 class="modal-q">${fill(s.q)}</h2>${s.sub?`<p class="sub">${fill(s.sub)}</p>`:""}<div class="modal-btns"><button class="mbtn no">No</button><button class="mbtn yes">Sí</button></div></div></div>`;
+    r.querySelector('.mbtn.no').onclick=()=>{state.answers[s.q]='no';next();};
+    r.querySelector('.mbtn.yes').onclick=()=>{state.answers[s.q]='sí';next();};
+  },
+  discount(s,r){
+    r.innerHTML=`<div class="glyph">🎁</div><h1>Raspa tu regalo</h1><p class="sub">La positividad es la clave del progreso. Debajo te espera un descuento especial en tu plan personal.</p>
+      <div class="scratch-wrap"><div class="scratch-prize"><div class="sp-gift">🎉</div><b>−50%</b><span>de descuento aplicado</span></div><canvas class="scratch-cv" width="300" height="170"></canvas></div>
+      <div class="spacer"></div>`;
+    const cta=el(`<button class="cta" disabled>Sigue raspando…</button>`);r.appendChild(cta);
+    const cv=r.querySelector('.scratch-cv'),ctx=cv.getContext('2d');
+    const g=ctx.createLinearGradient(0,0,300,170);g.addColorStop(0,'#a8823f');g.addColorStop(.5,'#e8c67a');g.addColorStop(1,'#a8823f');
+    ctx.fillStyle=g;ctx.fillRect(0,0,300,170);
+    ctx.fillStyle='rgba(20,19,25,.5)';ctx.font='bold 18px Poppins,sans-serif';ctx.textAlign='center';ctx.fillText('✦ TOCA PARA REVELAR ✦',150,90);
+    let done=false;
+    const reveal=e=>{e&&e.preventDefault&&e.preventDefault();if(done)return;done=true;cv.style.transition='opacity .55s ease';cv.style.opacity='0';setTimeout(()=>{cv.style.display='none';},560);cta.disabled=false;cta.textContent='Obtener mi 50% de descuento';cta.onclick=next;};
+    cv.addEventListener('click',reveal);cv.addEventListener('touchstart',reveal,{passive:false});
+  },
+  offer(s,r){
+    const gw=fill("{goal}"), Cap=gw.charAt(0).toUpperCase()+gw.slice(1);
+    const IC={
+      check:'<svg viewBox="0 0 20 20" class="ic"><circle cx="10" cy="10" r="9" fill="currentColor" opacity=".16"/><path d="M6 10.4l2.6 2.6L14 7.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      x:'<svg viewBox="0 0 20 20" class="ic"><circle cx="10" cy="10" r="9" fill="currentColor" opacity=".16"/><path d="M7 7l6 6M13 7l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+      shield:'<svg viewBox="0 0 24 24" class="ic"><path d="M12 2l8 3v6c0 5-3.5 8.6-8 11-4.5-2.4-8-6-8-11V5l8-3z" fill="currentColor" opacity=".18"/><path d="M12 2l8 3v6c0 5-3.5 8.6-8 11-4.5-2.4-8-6-8-11V5l8-3z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8.5 12l2.2 2.2L15.6 9.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      medal:'<svg viewBox="0 0 24 24" class="ic"><path d="M8.5 3l3.5 5.5L15.5 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="15" r="6.2" fill="currentColor" opacity=".16"/><circle cx="12" cy="15" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 12l1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="currentColor"/></svg>',
+      lock:'<svg viewBox="0 0 24 24" class="ic"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4" fill="currentColor" opacity=".18"/><rect x="5" y="10.5" width="14" height="9.5" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 10.5V7.8a4 4 0 018 0v2.7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+      gift:'<svg viewBox="0 0 24 24" class="ic"><rect x="4" y="9.5" width="16" height="10.5" rx="1.6" fill="currentColor" opacity=".2"/><path d="M4 9.5h16M12 9.5V20" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 9.5C10 5.5 6.2 6.6 7.7 8.5c.9 1.2 4.3 1 4.3 1zM12 9.5c2-4 5.8-2.9 4.3-1-.9 1.2-4.3 1-4.3 1z" fill="currentColor"/></svg>'
+    };
+    const card=`<div class="ocard"><div class="obadge">ACCESO DE POR VIDA</div>
+      <div class="oprice"><span class="ood">$20</span><span class="onew">$10</span></div>
+      <div class="oper">pago único · sin suscripción, sin cobros recurrentes</div>
+      <div class="feat"><span class="t">${IC.check}</span><span>Frecuencias áureas + mantras guiados (ritual de 10 min/día)</span></div>
+      <div class="feat"><span class="t">${IC.check}</span><span>Plan personalizado para atraer ${gw}</span></div>
+      <div class="feat"><span class="t">${IC.check}</span><span>Acceso de por vida — pagas una vez, es tuyo para siempre</span></div>
+      <button class="cta buybtn" style="margin-top:14px">Obtener mi plan por $10</button></div>`;
+    const gains=["Entiende por qué tu energía se traba","Un plan claro para cambiar cada día","Libera bloqueos en el amor y el dinero","Sal de la escasez hacia la abundancia","Reprograma tu subconsciente","Vive tu versión “con suerte”","Las personas correctas llegan a tu vida","Siéntete más liviano, seguro y magnético/a"];
+    const sinL=["Atrapado/a en la escasez","Positividad forzada","Aferrarte, perseguir","Piensas de un modo, actúas al revés","“No soy de los que tienen suerte”","Los mismos ciclos de siempre"];
+    const conL=["La abundancia fluye","Mente centrada","Elegir desde tu valor","Pensamientos y acciones alineados","Más dinero, apoyo y oportunidades","Tu vida entera cambia"];
+    const testi=[["Mateo R.","Hace 1 día","Desde que empecé, me siento más fuerte, enfocado y con los pies en la tierra. Las oportunidades fluyen con más facilidad y la abundancia aparece de formas inesperadas. Va más allá de lo material — es un sentido más profundo de alineación y propósito."],["Ethan M.","Hace 1 semana","Antes me sentía atrapado en un ciclo de estrés y pensamientos excesivos. Las prácticas me ayudaron a desacelerar, reconectar conmigo mismo y crear espacio para la claridad. Estoy más presente y siento una paz más profunda."],["Liam T.","Hace 2 meses","Nunca creí en la espiritualidad. Me sentía mal pagado y estancado. Las técnicas me ayudaron a identificar bloqueos de abundancia muy arraigados y a reprogramar mi mentalidad. Ahora estoy alineado con una vibración más alta."]];
+    const faq=[["¿Y si ya probé otros métodos y no funcionaron?","Esto no es un método más — es un cambio en tu energía. Une la sabiduría ancestral de Oriente con la ciencia moderna para alinear mente, cuerpo y espíritu. Está personalizado para tu tipo energético, para que manifiestes con alineación real y no con esfuerzo."],["¿Y si no tengo suficiente fuerza de voluntad?","El plan te ayuda a fortalecerte paso a paso, para que no dependas tanto de tu fuerza de voluntad al inicio. Estamos aquí para apoyarte y mantener tu motivación durante todo el proceso."],["¿Y si siento inquietud al empezar?","Empezar algo nuevo puede asustar, pero el plan es fácil de entender y seguir. Dividimos tu camino en pasos diarios de 5 a 10 minutos que sí puedes cumplir."]];
+    r.innerHTML=`
+      <div class="cobar"><span class="otimer cotimer">10:00</span><button class="cobar-btn buybtn">Obtener mi plan</button></div>
+      <div class="codisc">${IC.gift} Descuento especial: −50%</div>
+      <h1 style="text-align:left;font-size:20px">${state.name||'Tú'}, tu plan de alta vibración para atraer <span class="hl">${gw}</span></h1>
+      <div class="oba">
+        <div class="oba-col"><div class="oba-h now">Ahora</div>
+          <div class="oba-fig dim"><img src="person_m.svg" alt=""></div>
+          <div class="oba-m"><div class="oba-lb"><span>Vibración</span><b class="lo">Baja</b></div><div class="obar lo"><i style="width:16%"></i><span class="knob" style="left:16%"></span></div></div>
+          <div class="oba-m"><div class="oba-lb"><span>${Cap}</span><b class="lo">Bloqueada</b></div><div class="obar lo"><i style="width:12%"></i><span class="knob" style="left:12%"></span></div></div>
+          <div class="oba-m"><div class="oba-lb"><span>Oportunidades</span><b class="lo">Estancadas</b></div><div class="obar lo"><i style="width:20%"></i><span class="knob" style="left:20%"></span></div></div>
+        </div>
+        <div class="oba-col"><div class="oba-h goal">Objetivo</div>
+          <div class="oba-fig"><img src="person_m.svg" alt=""></div>
+          <div class="oba-m"><div class="oba-lb"><span>Vibración</span><b class="hi">Alta</b></div><div class="obar hi"><i style="width:92%"></i><span class="knob" style="left:92%"></span></div></div>
+          <div class="oba-m"><div class="oba-lb"><span>${Cap}</span><b class="hi">En flujo</b></div><div class="obar hi"><i style="width:88%"></i><span class="knob" style="left:88%"></span></div></div>
+          <div class="oba-m"><div class="oba-lb"><span>Oportunidades</span><b class="hi">Apareciendo</b></div><div class="obar hi"><i style="width:90%"></i><span class="knob" style="left:90%"></span></div></div>
+        </div>
+      </div>
+      <div class="ochips"><div class="ochip bad"><span>Patrón actual</span><b>Miedo, ciclos nocivos</b></div><div class="ochip good"><span>Lo que quieres</span><b style="text-transform:capitalize">${gw}</b></div></div>
+      <div class="opromo"><span>🎟️ Tu descuento del <b>50%</b> se aplicó</span><span class="otimer opromo-t">10:00</span></div>
+      ${card}
+      <div class="osec"><h3 class="oh3">Lo que obtienes</h3><div class="olist">${gains.map(t=>`<div class="oli"><span class="ok">${IC.check}</span>${t}</div>`).join("")}</div></div>
+      <div class="osec"><div class="ocmp"><div class="ocmp-c sin"><div class="ocmp-h">Sin Frecuencia Áurea</div>${sinL.map(t=>`<div class="ocmp-r"><span class="xi">${IC.x}</span>${t}</div>`).join("")}</div><div class="ocmp-c con"><div class="ocmp-h">Con Frecuencia Áurea</div>${conL.map(t=>`<div class="ocmp-r"><span class="ci">${IC.check}</span>${t}</div>`).join("")}</div></div></div>
+      <div class="oquote">🔬 Una investigación de <b>Harvard Medical School</b> muestra que las personas espirituales son más felices y saludables.</div>
+      <div class="osec center"><div class="obig">+284.620 personas</div><p class="sub">obtuvieron grandes resultados</p><div class="ostats"><div><b>82%</b><span>elevaron su vibración en 4 semanas</span></div><div><b>78%</b><span>alcanzaron su pico de abundancia</span></div><div><b>45%</b><span>tenían su energía bloqueada al inicio</span></div></div></div>
+      <div class="osec center"><p class="oeye">Como visto en</p><div class="oaward"><span class="mi">${IC.medal}</span> Nominado · Premio de Innovación · Producto de Bienestar 2023</div></div>
+      <div class="osec"><h3 class="oh3">Lo que dice la gente</h3>${testi.map((t,i)=>{const av=['#e8c67a','#7ddb9e','#b48ad6'][i%3];const ini=t[0].split(' ').map(w=>w[0]).join('').slice(0,2);return `<div class="otesti"><div class="otesti-top"><div class="ava" style="background:linear-gradient(135deg,${av},#2c1c5c)">${ini}</div><div class="otesti-id"><b>${t[0]}</b><div class="otesti-meta">5,0 · ${t[1]}</div></div><span class="stars">★★★★★</span></div><p>${t[2]}</p></div>`;}).join("")}</div>
+      <div class="osec"><h3 class="oh3">Preguntas frecuentes</h3>${faq.map(f=>`<details class="ofaq"><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join("")}</div>
+      ${card}
+      <div class="oguar2"><div class="oguar-badge">30<small>días</small></div><div><b>Garantía de devolución de 30 días</b><p>¡Creemos en tu éxito! Mira resultados en 4 semanas o te devolvemos tu dinero.</p></div></div>
+      <div class="otrust"><div class="otrust-i"><b><span class="ti">${IC.lock}</span> Tus datos están seguros</b><span>No vendemos ni alquilamos tu información personal.</span></div><div class="otrust-i"><b><span class="ti">${IC.shield}</span> Pago seguro</b><span>Todo cifrado y transmitido con protocolo SSL.</span></div></div>
+      <div class="opay"><span class="ti">${IC.lock}</span> Pago seguro <span>VISA</span><span>Mastercard</span><span>PayPal</span><span>Amex</span></div>
+      <div class="spacer"></div>`;
+    r.querySelectorAll('.buybtn').forEach(b=>b.onclick=()=>{r.querySelectorAll('.buybtn').forEach(x=>x.textContent="→ Redirigiendo…");});
+    let t=600;const iv=setInterval(()=>{const es=r.querySelectorAll('.otimer');if(!es.length){clearInterval(iv);return;}t=Math.max(0,t-1);const v=String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0');es.forEach(e=>e.textContent=v);if(t<=0)clearInterval(iv);},1000);
+  },
+};
+render();
+
+/* ===== popup Sí/No overlay (mecânica; aparece sobre a tela atual) ===== */
+function showPopup(q,sub){return new Promise(res=>{const f=document.querySelector('.frame');if(!f){res();return;}
+  const bg=document.createElement('div');bg.className='modal-bg';
+  bg.innerHTML=`<div class="modal"><div class="modal-ic">${FREQ}</div><h2 class="modal-q">${q}</h2>${sub?`<p class="sub">${sub}</p>`:''}<div class="modal-btns"><button class="mbtn no">No</button><button class="mbtn yes">Sí</button></div></div>`;
+  f.appendChild(bg);
+  bg.querySelector('.mbtn.no').onclick=()=>{bg.remove();res('no');};
+  bg.querySelector('.mbtn.yes').onclick=()=>{bg.remove();res('sí');};});}
+
+/* ===== popups de prova social (mecânica; texto = placeholder) ===== */
+const TOASTS=[['M','María · México','acaba de empezar su plan'],['C','Carlos · Colombia','elevó su vibración hoy'],['+','+127 personas','se unieron hoy'],['L','Lucía · Argentina','desbloqueó su abundancia'],['J','Jorge · Chile','completó su primer ritual'],['A','Ana · Perú','sintió el cambio en 1 semana'],['S','Sofía · España','activó su plan personal']];
+function popToast(){const c=document.getElementById('toasts');if(!c)return;const t=TOASTS[Math.floor(Math.random()*TOASTS.length)];const d=document.createElement('div');d.className='toast';d.innerHTML=`<div class="toast-ic">${t[0]}</div><div class="toast-tx"><b>${t[1]}</b><span>${t[2]}</span></div>`;c.innerHTML='';c.appendChild(d);setTimeout(()=>d.classList.add('out'),3500);setTimeout(()=>{if(c.contains(d))c.removeChild(d);},4000);}
+setTimeout(function loop(){popToast();setTimeout(loop,8500);},3500);
+</script>
+</body>
+</html>
