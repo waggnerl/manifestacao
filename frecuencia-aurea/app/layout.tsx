@@ -4,9 +4,7 @@ import "./globals.css";
 import { BRAND } from "@/lib/brand";
 
 // UTMify — Pixel ID DESTE funil.
-// ⚠️ Ainda não criado. Crie o pixel na UTMify e cole o ID aqui:
-// enquanto estiver vazio, o pixel NÃO dispara (a captura de UTMs segue ativa).
-const UTMIFY_PIXEL_ID = "";
+const UTMIFY_PIXEL_ID = "6a5a831d9f4d672ee627c67e";
 
 export const metadata: Metadata = {
   title: `${BRAND} — Test de Vibración`,
