@@ -169,19 +169,6 @@ export const SCREENS: Screen[] = [
       { t: "Otro", em: "✍️" },
     ],
   },
-  {
-    type: "single",
-    q: "¿Cuál de estos métodos te llama más?",
-    sub: "Elige la opción más relevante",
-    opts: [
-      { t: "Sonidos binaurales", d: "Sonidos para sintonizarte con la frecuencia que deseas", img: "/spirio/techniques-1-binaural-beats.webp" },
-      { t: "Prácticas de liberación", d: "Deja ir los bloqueos que retienen tus deseos", img: "/spirio/techniques-2-release-practises.webp" },
-      { t: "Meditaciones guiadas", d: "Visualiza tu deseo como si ya estuviera cumplido", img: "/spirio/techniques-3-guided-meditations.webp" },
-      { t: "Afirmaciones", d: "Reconecta tu mente con palabras de poder", img: "/spirio/techniques-4-affirmations.webp" },
-      { t: "Reinicios somáticos", d: "Calma tu cuerpo para alinearte con tu meta", img: "/spirio/techniques-5-somatic-resets.webp" },
-      { t: "Sanación sonora", d: "Restaura tu energía con tonos sanadores", img: "/spirio/techniques-6-sound-healing.webp" },
-    ],
-  },
   { type: "pillars" },
   {
     type: "single",
